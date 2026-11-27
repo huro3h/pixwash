@@ -2,9 +2,7 @@ import SwiftUI
 
 struct ResizePanel: View {
     @Binding var settings: ExportSettings
-    /// 元の写真のサイズ(写真を選ぶ前は nil)
     let original: PixelSize?
-    /// 元の写真が HDR か(写真を選ぶ前は nil)
     let hasHDR: Bool?
 
     private static let longEdgePresets = [720, 1080, 1280, 1920, 2560, 3840]

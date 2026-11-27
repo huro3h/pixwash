@@ -3,7 +3,6 @@ import SwiftUI
 
 struct EditorView: View {
     @Bindable var model: EditorModel
-    /// 写真を選ぶ前に、写真の場所に出す「写真を選ぶ」ボタンの選択結果
     @Binding var selection: PhotosPickerItem?
 
     enum Panel: String, CaseIterable, Identifiable {
@@ -31,7 +30,6 @@ struct EditorView: View {
                         effect: model.effect,
                         isDrawingEnabled: panel == .mosaic
                     )
-                    // 写真を選び直したら拡大を戻す
                     .id(photo.id)
                 } else {
                     photoPlaceholder
@@ -54,7 +52,6 @@ struct EditorView: View {
             OutputSummary(model: model)
                 .padding(.horizontal)
                 .padding(.vertical, 6)
-                // 写真がないときも高さを保ち、選んだときに下の操作部分が動かないようにする
                 .frame(minHeight: 28)
 
             PanelSwitcher(selection: $panel, keepsMetadata: !model.settings.stripMetadata)
@@ -93,7 +90,6 @@ struct EditorView: View {
             await model.prepareConcealedPreview()
         }
         .task(id: ExportTaskKey(photo: model.photo?.id, key: model.exportKey)) {
-            // 設定を続けて動かしている間は書き出さない
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
             _ = try? await model.export()
@@ -140,8 +136,6 @@ struct EditorView: View {
     }
 }
 
-/// モザイク・サイズ・メタデータの切り替え。標準の segmented Picker は項目ごとに色を変えられないので自前で描く。
-/// メタデータを残す設定のときは、気付けるようにメタデータのタブをオレンジにする(ユーザーの希望、2026-11-03)
 private struct PanelSwitcher: View {
     @Binding var selection: EditorView.Panel
     let keepsMetadata: Bool
@@ -183,7 +177,6 @@ private struct PanelSwitcher: View {
     }
 }
 
-/// 写真を選び直したときにも、同じ設定のまま作り直すためのキー
 private struct EffectPreviewKey: Equatable {
     let photo: UUID?
     let effect: ConcealEffect
@@ -194,7 +187,6 @@ private struct ExportTaskKey: Equatable {
     let key: ExportKey
 }
 
-/// 元画像と書き出し結果のサイズを並べる
 private struct OutputSummary: View {
     let model: EditorModel
 

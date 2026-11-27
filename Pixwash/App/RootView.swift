@@ -20,14 +20,11 @@ struct RootView: View {
                 }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    // 署名(Personal Team)の期限。切れると起動できなくなるので、入れ直す目安に出す
                     ToolbarItem(placement: .principal) {
                         ProvisioningExpiryLabel()
                     }
-                    // 写真を選ぶ前は、写真の場所の「写真を選ぶ」から選ぶ
                     if model.photo != nil {
                         ToolbarItem(placement: .topBarLeading) {
-                            // .current: HEIC などを JPEG に変換させず、元のファイルのまま受け取る(メタデータも残っている)
                             PhotosPicker(selection: $selection, matching: .images, preferredItemEncoding: .current) {
                                 Image(systemName: "photo.on.rectangle")
                             }
@@ -45,17 +42,12 @@ struct RootView: View {
             Text(errorMessage ?? "")
         }
         .task {
-            // 前回共有用に書き出したファイルを片付ける
             ImageExporter.clearExportDirectory()
             #if DEBUG
-            // シミュレータでは写真ピッカーを自動操作できないので、確認用に起動時に画像を開けるようにしている。
-            // xcrun simctl launch --env 経由では渡らないので SIMCTL_CHILD_PIXWASH_OPEN=<パス> で渡す
             if let path = ProcessInfo.processInfo.environment["PIXWASH_OPEN"],
                let data = FileManager.default.contents(atPath: path),
                let photo = try? await ImageDecoder.decode(data) {
                 model.open(photo)
-                // README のスクリーンショット用に、なぞった線も渡せる。
-                // 「x1,y1,x2,y2,太さ」(長辺 = 1 の単位)を ; で区切る。隠し方は今の設定を使う
                 if let demo = ProcessInfo.processInfo.environment["PIXWASH_DEMO_STROKES"] {
                     model.strokes = demo.split(separator: ";").compactMap { item in
                         let v = item.split(separator: ",").compactMap { Double($0) }

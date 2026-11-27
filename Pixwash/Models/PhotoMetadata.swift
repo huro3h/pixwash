@@ -1,7 +1,6 @@
 import Foundation
 import ImageIO
 
-/// 元画像に含まれるメタデータのうち、人に見せる価値のあるもの。
 nonisolated struct PhotoMetadata: Sendable {
     nonisolated struct Item: Identifiable, Sendable {
         let label: String
@@ -21,7 +20,6 @@ nonisolated struct PhotoMetadata: Sendable {
     var software: String?
     var latitude: Double?
     var longitude: Double?
-    /// 全項目(辞書ごと)。「すべての項目」に出す
     var groups: [Group] = []
 
     var hasLocation: Bool { latitude != nil && longitude != nil }
@@ -32,7 +30,6 @@ nonisolated struct PhotoMetadata: Sendable {
         let gps = properties[kCGImagePropertyGPSDictionary] as? [CFString: Any] ?? [:]
 
         if let date = exif[kCGImagePropertyExifDateTimeOriginal] as? String ?? tiff[kCGImagePropertyTIFFDateTime] as? String {
-            // Exif の日時は「2026:11:03 12:34:56」の形
             let parts = date.split(separator: " ", maxSplits: 1)
             let day = parts.first.map { $0.replacingOccurrences(of: ":", with: "/") } ?? date
             let offset = exif[kCGImagePropertyExifOffsetTimeOriginal] as? String
@@ -41,7 +38,6 @@ nonisolated struct PhotoMetadata: Sendable {
         let make = tiff[kCGImagePropertyTIFFMake] as? String
         let model = tiff[kCGImagePropertyTIFFModel] as? String
         if let model {
-            // 「Apple iPhone 17」のように重ならないよう、機種名にメーカー名が入っていれば足さない
             camera = make.map { model.hasPrefix($0) ? model : "\($0) \(model)" } ?? model
         } else {
             camera = make
@@ -83,7 +79,6 @@ nonisolated struct PhotoMetadata: Sendable {
         case is [CFString: Any]:
             return "(\((value as? [CFString: Any])?.count ?? 0) 項目)"
         default:
-            // Data などのバイナリは中身を出しても読めないので省く
             return nil
         }
     }

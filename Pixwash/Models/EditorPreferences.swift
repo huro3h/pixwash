@@ -1,7 +1,5 @@
 import Foundation
 
-/// 最後に使った設定。変えるたびに保存し、次にアプリを開いたときの初期値にする(ユーザーの希望、2026-11-03)。
-/// 形式(JPEG / PNG)は写真に合わせて選び直すので保存しない。
 nonisolated struct EditorPreferences: Codable, Sendable {
     var concealKind: ConcealKind = .mosaic
     var strength: Double = 0.3
@@ -17,7 +15,6 @@ nonisolated struct EditorPreferences: Codable, Sendable {
 
     init() {}
 
-    /// 項目を足し引きしても、保存してある残りの項目は生かす(1つ読めないだけで全部が初期値に戻らないように)
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = EditorPreferences()

@@ -15,8 +15,6 @@ struct MosaicPanel: View {
                 }
                 let strengthLabel = model.concealKind == .mosaic ? "粗さ" : "強さ"
                 LabeledContent(strengthLabel) {
-                    // 強さごとに加工済みの画像を作るので、段階を区切って種類を増やしすぎないようにする。
-                    // 段階があると分かるよう、選べる位置に目盛りを出す
                     Slider(value: $model.strength, in: 0...1, step: 0.1) {
                         Text(strengthLabel)
                     } tick: { value in

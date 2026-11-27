@@ -2,7 +2,6 @@ import MapKit
 import SwiftUI
 
 struct MetadataPanel: View {
-    /// 写真を選ぶ前は nil
     let metadata: PhotoMetadata?
     @Binding var stripMetadata: Bool
 

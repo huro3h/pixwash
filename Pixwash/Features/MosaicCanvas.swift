@@ -1,15 +1,10 @@
 import SwiftUI
 
-/// 写真を表示し、指でなぞった部分にモザイク/ぼかしの画像を重ねる。なぞっている間はペンの線を出し、指を離すと反映する。
-/// 1本指で塗り、2本指で拡大・移動する(`ZoomableCanvas`)。
 struct MosaicCanvas: View {
     let image: CGImage
-    /// 隠し方ごとの加工済み画像
     let concealed: [ConcealEffect: CGImage]
     @Binding var strokes: [MosaicStroke]
-    /// ペンの太さ(画面上の pt)
     let brushSize: CGFloat
-    /// これからなぞる線の隠し方
     let effect: ConcealEffect
     let isDrawingEnabled: Bool
 
@@ -53,13 +48,11 @@ struct MosaicCanvas: View {
         guard unit > 0 else { return }
         switch event {
         case let .began(location, zoomScale):
-            // 太さは画面上の大きさで決める。拡大中に塗ると、写真に対しては細い線になる
             let point = CGPoint(x: location.x / unit, y: location.y / unit)
             current = MosaicStroke(points: [point], width: brushSize / zoomScale / unit, effect: effect)
         case let .moved(location, zoomScale):
             guard var stroke = current else { return }
             let point = CGPoint(x: location.x / unit, y: location.y / unit)
-            // 指がほとんど動いていない間は点を増やさない(画面上で 1pt 未満)
             if let last = stroke.points.last, hypot(last.x - point.x, last.y - point.y) * unit * zoomScale < 1 { return }
             stroke.points.append(point)
             current = stroke
@@ -69,14 +62,11 @@ struct MosaicCanvas: View {
             }
             current = nil
         case .cancelled:
-            // 2本目の指が触れたら(拡大・移動を始めたら)、塗りかけの線は捨てる
             current = nil
         }
     }
 }
 
-/// 写真・加工済みの画像・塗っている途中のペンの線を重ねたもの。
-/// 表示中は合成画像を作らず、加工済みの画像を線の形のマスクで切り抜いて重ねるだけにしている(なぞる間も軽い)。
 private struct CanvasLayers: View {
     let image: CGImage
     let concealed: [ConcealEffect: CGImage]
@@ -105,7 +95,6 @@ private struct CanvasLayers: View {
                         }
                 }
             }
-            // なぞっている間は半透明のペンの線だけ出し、指を離したときにモザイクへ変える
             if let current {
                 Canvas { context, _ in
                     context.withCGContext { cgContext in
