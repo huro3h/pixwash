@@ -21,7 +21,7 @@ struct RootView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
-                        ProvisioningExpiryLabel()
+                        HeaderStatusLabel()
                     }
                     if model.photo != nil {
                         ToolbarItem(placement: .topBarLeading) {

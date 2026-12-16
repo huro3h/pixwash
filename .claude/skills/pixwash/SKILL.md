@@ -73,6 +73,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 - **署名の期限の表示**: ヘッダーの真ん中に、期限の日時「11/10 22:05」と残り「6日23時間」を小さく2行で出す(`Support/ProvisioningExpiry.swift`。「期限」などの言葉は付けない)。
   アプリに同梱される `embedded.mobileprovision` の `ExpirationDate` を読む(CMS の中の plist は平文なので `<?xml`〜`</plist>` を切り出す)。
   シミュレータには同梱されないので出ない。**aozora と pixwash に同じファイルを置いている。直すときは両方直す。**
+  その下の3行目に、`HeaderStatusLabel`(`Support/HeaderStatusLabel.swift`)が `CFBundleShortVersionString` を「v1.6.0」の形で出す
+  (ヘッダーにはこちらを置く。シミュレータでもバージョンだけは出る)。このファイルも aozora と同じ内容にしている。
   期限の自動延長は別プロジェクトの ios-reinstall(USB でつなぐと、残り6日未満なら最新のタグから作り直して入れ直す)。
 
 ## 下の切り替え(PanelSwitcher)
